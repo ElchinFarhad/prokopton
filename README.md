@@ -31,7 +31,9 @@ A mobile-first web app built on Stoic philosophy. It gives you a morning ritual,
 **Path (Iter)**
 - Your standing: *Tiro → Discipulus → Prokopton → Exercitatus → Constans → Philosophus*, based on days practised. The Sage is an ideal you never reach.
 - Journal streak, an 18-week practice heatmap, virtue counts and a tranquility chart for the last 30 days, and your recent journal entries (*Commentarii*).
-- **Settings:** your name, birth date, theme (auto, light or dark), the opening *memento mori*, calendar reminders, disciplines, cloud save, backups.
+- **Settings:** your name, birth date, language (English or Azərbaycanca), theme (auto, light or dark), the opening *memento mori*, calendar reminders, disciplines, cloud save, backups.
+
+**Languages:** English and Azerbaijani (Azərbaycanca). Switch in Path → Settings → Language. The whole app is translated, including the quotes, principles, exercises, calendar reminders and Markdown export. The first time you open the app it uses Azerbaijani if your phone is set to Azerbaijani. The choice is saved with your journal, so it follows you to other devices. Favourite quotes are kept whichever language you use.
 
 **Reminders:** a web app can't wake your phone by itself. Settings → *Add to my calendar* downloads a file with two daily repeating calendar events (morning and evening), each with a Stoic line and a link back into the app.
 
@@ -53,6 +55,8 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000. There's no build step; the app is plain HTML, CSS and JavaScript.
+
+Interface text lives in `js/i18n.js`, keyed by the English string. The Azerbaijani versions of the quotes, principles and exercises are in `js/wisdom-az.js`, in the same order as `js/wisdom.js`. When you change a file, bump `CACHE` in `sw.js` so installed copies pick up the update.
 
 ## Deploy on GitHub Pages
 

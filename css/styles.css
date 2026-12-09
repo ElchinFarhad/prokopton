@@ -2,10 +2,15 @@
    Restraint (temperance), clarity (wisdom), honest materials (stone, ink, bronze).
    One accent colour. Hairlines instead of boxes where possible. Space to breathe. */
 
-@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); font-weight: 500 700; font-style: italic; font-display: swap; }
+/* Latin + Latin Extended (ə, ğ, ş, İ … for Azerbaijani); the browser only downloads the subset a page uses. */
+@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); font-weight: 500 700; font-style: italic; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-ext-500-normal.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-ext-600-normal.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-ext-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant"; src: url("../fonts/cormorant-garamond-latin-ext-500-italic.woff2") format("woff2"); font-weight: 500 700; font-style: italic; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
   --bg: #efebe3;
@@ -72,9 +77,18 @@ button { cursor: pointer; }
 a { color: var(--accent); }
 ::selection { background: var(--accent-soft); }
 
-.wrap { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 18px calc(var(--tab-h) + var(--safe-b) + 40px); }
-.view { animation: rise 0.45s cubic-bezier(.2,.7,.2,1); }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.wrap { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 18px calc(var(--tab-h) + var(--safe-b) + 40px); overflow-x: clip; }
+/* Only a change of page animates in: each block rises in turn. Taps inside a page update in place. */
+.view.enter > * { animation: rise .42s cubic-bezier(.2,.7,.2,1) backwards; }
+.view.enter > :nth-child(2) { animation-delay: .035s; }
+.view.enter > :nth-child(3) { animation-delay: .07s; }
+.view.enter > :nth-child(4) { animation-delay: .105s; }
+.view.enter > :nth-child(5) { animation-delay: .14s; }
+.view.enter > :nth-child(n+6) { animation-delay: .175s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+html.theming, html.theming *, html.theming *::before { transition: background-color .5s ease, color .5s ease, border-color .5s ease !important; }
+html.sheet-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- Typography ---------- */
@@ -161,7 +175,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .btn.ghost { border-color: transparent; color: var(--muted); }
 .btn.danger { color: var(--mori); border-color: color-mix(in srgb, var(--mori) 40%, transparent); }
 .btn.block { width: 100%; }
-.btn:active { transform: scale(.98); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .4; }
 .btn svg { width: 18px; height: 18px; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 
@@ -183,6 +198,11 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .virtues.compact .virtue i { font-size: 17px; margin-bottom: 4px; }
 .virtues.compact .virtue b { font-size: 11.5px; }
 .virtue.on i { color: var(--accent); }
+.virtues.week { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.virtues.week .virtue { padding: 10px 0 8px; }
+.virtue:disabled { opacity: .35; }
+.v-ask { font: italic 500 16.5px/1.35 var(--serif); color: var(--ink2); margin: 10px 0 0; }
+.v-ask:empty { display: none; }
 
 /* ---------- Checks ---------- */
 .checks { display: flex; flex-direction: column; }
@@ -285,7 +305,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--surface); }
 .stat b { display: block; font: 600 26px/1 var(--serif); font-variant-numeric: lining-nums; }
-.stat span { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.stat span { display: block; margin-top: 5px; font-size: 11px; line-height: 1.3; color: var(--muted); letter-spacing: .04em; }
 .stat.mori b { color: var(--mori); }
 .stat.acc b { color: var(--accent); }
 
@@ -310,12 +330,21 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .rank .laurel { width: 74px; height: 74px; color: var(--accent); margin: 0 auto 6px; display: block; }
 .rank .name { font: 600 34px/1 var(--serif); }
 .rank .en { font: italic 16px var(--serif); color: var(--muted); }
-.heat { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; }
+.heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
+.heat i.future { opacity: .25; }
 .heat i { aspect-ratio: 1; border-radius: 3px; background: var(--line); }
 .heat i.l1 { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
 .heat i.l2 { background: color-mix(in srgb, var(--accent) 60%, var(--line)); }
 .heat i.l3 { background: var(--accent); }
 .heat i.today { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+.legend .key { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.legend .key i { width: 9px; height: 9px; border-radius: 2px; background: var(--line); }
+.legend .key i:first-of-type { margin-left: 3px; }
+.legend .key i:last-of-type { margin-right: 3px; }
+.legend .key i.l1 { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.legend .key i.l2 { background: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.legend .key i.l3 { background: var(--accent); }
 .vbars .vb { display: grid; grid-template-columns: 108px 1fr 26px; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
 .vbars .vb .t { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .vbars .vb .t i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
@@ -412,3 +441,20 @@ code { font-size: 12.5px; background: var(--bg2); padding: 1px 5px; border-radiu
 .mori-line { display: block; text-align: center; text-decoration: none; color: var(--muted); font-size: 13px; padding: 18px 24px 4px; }
 .mori-line b { font: 600 20px var(--serif); color: var(--mori); margin-right: 2px; }
 .mori-line .bar { display: block; max-width: 160px; margin: 10px auto 0; }
+
+/* ---------- Touch feedback & motion ---------- */
+.btn, .tile, .note, .virtue, .chip, .check, .gl, .scale button, .seg button, .ibtn, .send, .back, .mori-line, .item, .tab svg, .badge {
+  transition: transform .22s cubic-bezier(.2,.7,.2,1), background-color .22s, border-color .22s, color .22s, opacity .22s;
+}
+.tile:active, .note:active { transform: scale(.975); }
+.virtue:active, .chip:active, .scale button:active, .seg button:active, .gl:active, .item:active { transform: scale(.95); }
+.ibtn:active, .back:active { transform: scale(.92); }
+.check:active .box { transform: scale(.86); }
+.tab:active svg { transform: scale(.88); }
+.check.pop .box, .virtue.pop, .scale button.pop, .chip.pop, .ibtn.pop svg, .badge.pop { animation: pop .38s cubic-bezier(.3,1.5,.5,1); }
+.check .lbl { transition: color .25s; }
+.principle summary { -webkit-user-select: none; user-select: none; }
+.sheet .chip { transition: background-color .2s, color .2s, border-color .2s; }
+@media (hover: hover) {
+  .tile:hover, .note:hover { border-color: var(--line2); }
+}
