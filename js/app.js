@@ -237,13 +237,12 @@ function quoteCard(q, actions = true) {
 function moriStrip() {
   const p = data.profile;
   if (!p.birth) {
-    return `<a class="card mori-strip" href="#tool/mori"><span class="num">∞</span><span class="txt"><b>Memento mori.</b> Add your birth date to see your life in weeks.</span></a>`;
+    return `<a class="mori-line" href="#tool/mori"><b>Memento mori.</b> Add your birth date to see your life in weeks →</a>`;
   }
   const lived = weeksLived(), total = Math.round(p.lifespan * 52.1775);
   const left = Math.max(0, total - lived);
   const pct = Math.min(100, (lived / total) * 100);
-  return `<a class="card mori-strip" href="#tool/mori"><span class="num">${left.toLocaleString()}</span>
-    <span class="txt">Sundays left, if you reach ${p.lifespan}. Spend this week well.<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></span></a>`;
+  return `<a class="mori-line" href="#tool/mori"><b>${left.toLocaleString()}</b> Sundays left. Spend this week well.<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></a>`;
 }
 
 const chev = `<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -258,7 +257,6 @@ function glance(d) {
   const parts = [
     { id: "morning", l: "Morning", v: morningDone(d) ? 1 : d.virtue || d.premed ? 0.4 : 0, sym: "☀" },
     { id: "disc", l: "Disciplines", v: items.length ? done / items.length : 0, sym: `${done}/${items.length}` },
-    { id: "reflect", l: "Reflection", v: d.reflect && d.reflect.trim() ? 1 : 0, sym: "?" },
     { id: "evening", l: "Evening", v: eveningDone(d) ? (d.calm ? 1 : 0.7) : 0, sym: "☾" },
   ];
   const C = 2 * Math.PI * 17;
@@ -306,33 +304,13 @@ function disciplinesCard(d) {
   </section>`;
 }
 
-function challengeMini() {
-  const ch = CHALLENGES[isoWeek() % CHALLENGES.length];
-  const done = !!day().challenge;
-  return `<section class="card">
-    <div class="card-h"><div><div class="eyebrow">This week's challenge</div><h2 class="h3">${esc(ch.t)}</h2></div>
-      <a class="badge" href="#tool/challenge" style="text-decoration:none">Week</a></div>
-    <p class="small" style="color:var(--ink2)">${esc(ch.d)}</p>
-    <div class="checks"><button class="check ${done ? "on" : ""}" data-act="challenge-today"><span class="box">${I.check}</span><span class="lbl">Kept it today</span></button></div>
-  </section>`;
-}
-
-function reflectCard(d) {
-  const p = PROMPTS[dayNum() % PROMPTS.length];
-  return `<section class="card" id="reflect">
-    <div class="eyebrow">Question for today</div>
-    <p class="serif" style="font-size:22px;line-height:1.25;margin:8px 0 4px;font-weight:500">${esc(p)}</p>
-    <textarea class="write" rows="1" data-day="reflect" placeholder="Write freely…">${esc(d.reflect)}</textarea>
-  </section>`;
-}
-
 function eveningCard(d) {
   const r = d.review || {};
   const vs = d.virtues || {};
   const badge = `<span class="badge ${eveningDone(d) ? "done" : isEvening() ? "now" : ""}" data-badge="evening">${eveningDone(d) ? "Done" : isEvening() ? "Now" : "Tonight"}</span>`;
   if (folded("evening", !isEvening() && !dayActiveEvening(d))) {
     return `<section class="card fold" id="evening">${cardHead("evening", "Vespera", "Evening review", badge)}
-      <p class="fold-sum"><i>Tonight: three questions, gratitude, and how calm your mind was.</i></p></section>`;
+      <p class="fold-sum"><i>Tonight: three questions, and how calm your mind was.</i></p></section>`;
   }
   return `<section class="card" id="evening">
     ${cardHead("evening", "Vespera", "Evening review", badge)}
@@ -340,7 +318,7 @@ function eveningCard(d) {
     <label class="field"><span>What did I do well?</span><textarea class="write" rows="1" data-review="right" placeholder="…">${esc(r.right)}</textarea></label>
     <label class="field"><span>Where did I go wrong?</span><textarea class="write" rows="1" data-review="wrong" placeholder="…">${esc(r.wrong)}</textarea></label>
     <label class="field"><span>What duty did I leave undone?</span><textarea class="write" rows="1" data-review="undone" placeholder="…">${esc(r.undone)}</textarea></label>
-    <label class="field"><span>I am grateful for</span><textarea class="write" rows="1" data-day="gratitude" placeholder="…">${esc(d.gratitude)}</textarea></label>
+    <label class="field"><span>Question for today</span><p class="serif" style="font-size:18px;line-height:1.3;margin:0 0 2px;font-style:italic;color:var(--ink2)">${esc(PROMPTS[dayNum() % PROMPTS.length])}</p><textarea class="write" rows="1" data-day="reflect" placeholder="Optional…">${esc(d.reflect)}</textarea></label>
     <div class="field"><span>Virtues I practised</span>
       <div class="virtues compact">${Object.entries(VIRTUES).map(([k, x]) => `<button class="virtue ${vs[k] ? "on" : ""}" data-act="vpract" data-v="${k}"><i>${x.sym}</i><b>${x.name}</b></button>`).join("")}</div></div>
     <div class="field"><span>Tranquility of mind — ataraxia</span>
@@ -349,26 +327,22 @@ function eveningCard(d) {
   </section>`;
 }
 
-const dayActiveEvening = (d) => !!(eveningDone(d) || d.gratitude || d.calm || (d.virtues && Object.values(d.virtues).some(Boolean)));
+const dayActiveEvening = (d) => !!(eveningDone(d) || d.reflect || d.calm || (d.virtues && Object.values(d.virtues).some(Boolean)));
 
 function viewToday() {
   const d = day();
   const g = greeting();
   const evening = isEvening();
   return `
-    <header class="ph"><div class="roman">${romanDate()}</div>${syncDot()}</header>
-    <div class="hello"><div class="eyebrow">${esc(fmtDate(new Date()))}</div>
-      <p class="serif muted" style="font-size:19px;font-style:italic;margin:10px 0 -2px">${g.hi}</p>
+    <header class="ph"><div class="roman">${esc(fmtDate(new Date(), { weekday: "long" }))} · ${romanDate()}</div>${syncDot()}</header>
+    <div class="hello"><p class="serif muted" style="font-size:18px;font-style:italic;margin:0 0 -4px">${g.hi}</p>
       <h1 class="display">${g.line}</h1></div>
     ${glance(d)}
     ${quoteCard(quoteOfDay())}
     ${evening ? eveningCard(d) : morningCard(d)}
-    ${moriStrip()}
     ${disciplinesCard(d)}
-    ${reflectCard(d)}
-    ${challengeMini()}
     ${evening ? morningCard(d) : eveningCard(d)}
-    <div class="meander" style="margin:26px auto 0;width:120px"></div>
+    ${moriStrip()}
   `;
 }
 
@@ -1346,10 +1320,10 @@ function memento() {
   sessionStorage.setItem("prokopton.m", "1");
   const el = document.createElement("div");
   el.className = "memento";
-  el.innerHTML = `<div><div class="m-ey">Memento mori</div><p>${esc(MEMENTOS[Math.floor(Math.random() * MEMENTOS.length)])}</p><div class="meander"></div></div>`;
-  el.onclick = () => el.remove();
+  el.innerHTML = `<div><div class="m-ey">Memento mori</div><p>${esc(MEMENTOS[Math.floor(Math.random() * MEMENTOS.length)])}</p><div class="meander"></div><div class="m-tap">Tap to continue</div></div>`;
+  el.onclick = () => { el.classList.add("out"); setTimeout(() => el.remove(), 600); };
   document.body.append(el);
-  setTimeout(() => el.remove(), 3600);
+  setTimeout(() => el.remove(), 7200);
 }
 
 ["gesturestart", "gesturechange", "gestureend"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));

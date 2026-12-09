@@ -1,7 +1,7 @@
 // Offline support for Prokopton. Network-first for the app's own files so an
 // update is picked up as soon as you're online; the cache is used offline.
 // Requests to other origins (GitHub API) are never intercepted.
-const CACHE = "prokopton-v2";
+const CACHE = "prokopton-v3";
 const ASSETS = [
   "./", "index.html", "css/styles.css", "js/app.js", "js/store.js", "js/wisdom.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
