@@ -7,7 +7,7 @@ A mobile-first web app built on Stoic philosophy. It gives you a morning ritual,
 ## What's inside
 
 **Today**
-- A Roman-numeral date and a greeting that changes with the time of day.
+- A Roman-numeral date, a greeting that changes with the time of day, and four progress rings (morning, disciplines, reflection, evening). Tap a ring to jump to that section.
 - A passage of the day from Marcus Aurelius, Seneca, Epictetus and others (67 sourced passages). You can keep it ♥, share it as an image card, or show another.
 - **Morning ritual (Mane):** choose the day's virtue (Wisdom, Courage, Justice or Temperance) and answer its question, write your intention ("…if nothing prevents me"), and do a *premeditatio malorum*.
 - **Evening review (Vespera):** Seneca's and Epictetus's questions (what did I do well, where did I go wrong, what did I leave undone), gratitude, the virtues you practised, and a 1–V tranquility (*ataraxia*) score. In the evening this card moves to the top.

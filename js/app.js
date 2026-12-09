@@ -9,7 +9,7 @@ let sync = S.loadSync();
 const syncState = { status: "off", sha: null, msg: "", lastPull: 0, pending: false, publicRepo: false };
 const ui = {
   filter: "all", q: "", quoteShift: 0, kind: "thought", quotesBy: "all",
-  pause: null, control: null, above: { i: -1, timer: null }, breathTimer: null,
+  open: {}, pause: null, control: null, above: { i: -1, timer: null }, breathTimer: null,
   deferredRender: false,
 };
 
@@ -246,11 +246,37 @@ function moriStrip() {
     <span class="txt">Sundays left, if you reach ${p.lifespan}. Spend this week well.<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></span></a>`;
 }
 
+const chev = `<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
+function folded(id, def) { return ui.open[id] === undefined ? def : !ui.open[id]; }
+function cardHead(id, eyebrow, title, badge) {
+  return `<div class="card-h fold-h" data-act="fold" data-id="${id}"><div><div class="eyebrow">${eyebrow}</div><h2 class="h3">${title}</h2></div>
+    <span class="row" style="flex:0 0 auto;gap:6px">${badge}${chev}</span></div>`;
+}
+
+function glance(d) {
+  const items = data.disciplines.items, done = items.filter((x) => d.disc?.[x.id]).length;
+  const parts = [
+    { id: "morning", l: "Morning", v: morningDone(d) ? 1 : d.virtue || d.premed ? 0.4 : 0, sym: "☀" },
+    { id: "disc", l: "Disciplines", v: items.length ? done / items.length : 0, sym: `${done}/${items.length}` },
+    { id: "reflect", l: "Reflection", v: d.reflect && d.reflect.trim() ? 1 : 0, sym: "?" },
+    { id: "evening", l: "Evening", v: eveningDone(d) ? (d.calm ? 1 : 0.7) : 0, sym: "☾" },
+  ];
+  const C = 2 * Math.PI * 17;
+  return `<nav class="glance" aria-label="Today at a glance">${parts.map((x) => `
+    <button class="gl ${x.v >= 1 ? "full" : ""}" data-act="jump" data-id="${x.id}">
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="trk"/><circle cx="20" cy="20" r="17" class="val" stroke-dasharray="${(C * x.v).toFixed(1)} ${C.toFixed(1)}"/></svg>
+      <span class="sym">${x.v >= 1 ? "✓" : x.sym}</span><span class="l">${x.l}</span></button>`).join("")}</nav>`;
+}
+
 function morningCard(d) {
   const v = d.virtue;
+  const badge = `<span class="badge ${morningDone(d) ? "done" : isMorning() ? "now" : ""}" data-badge="morning">${morningDone(d) ? "Done" : isMorning() ? "Now" : "Open"}</span>`;
+  if (folded("morning", isEvening())) {
+    return `<section class="card fold" id="morning">${cardHead("morning", "Mane", "Morning ritual", badge)}
+      <p class="fold-sum">${v ? `<b>${VIRTUES[v].sym} ${VIRTUES[v].name}</b> · ` : ""}${d.intention ? esc(d.intention) : "<i>No intention written today.</i>"}</p></section>`;
+  }
   return `<section class="card" id="morning">
-    <div class="card-h"><div><div class="eyebrow">Mane</div><h2 class="h3">Morning ritual</h2></div>
-      <span class="badge ${morningDone(d) ? "done" : isMorning() ? "now" : ""}" data-badge="morning">${morningDone(d) ? "Done" : isMorning() ? "Now" : "Open"}</span></div>
+    ${cardHead("morning", "Mane", "Morning ritual", badge)}
     <div class="field"><span>Today's virtue</span>
       <div class="virtues">${Object.entries(VIRTUES).map(([k, x]) => `
         <button class="virtue ${v === k ? "on" : ""}" data-act="virtue" data-v="${k}"><i>${x.sym}</i><b>${x.name}</b><small>${x.gr}</small></button>`).join("")}
@@ -268,7 +294,7 @@ function disciplinesCard(d) {
   const items = data.disciplines.items;
   const disc = d.disc || {};
   const done = items.filter((x) => disc[x.id]).length;
-  return `<section class="card">
+  return `<section class="card" id="disc">
     <div class="card-h"><div><div class="eyebrow">Askesis</div><h2 class="h3">Daily disciplines</h2></div>
       <span class="badge ${done === items.length && items.length ? "done" : ""}">${done}/${items.length}</span></div>
     <div class="checks">${items.map((x) => {
@@ -293,7 +319,7 @@ function challengeMini() {
 
 function reflectCard(d) {
   const p = PROMPTS[dayNum() % PROMPTS.length];
-  return `<section class="card">
+  return `<section class="card" id="reflect">
     <div class="eyebrow">Question for today</div>
     <p class="serif" style="font-size:22px;line-height:1.25;margin:8px 0 4px;font-weight:500">${esc(p)}</p>
     <textarea class="write" rows="1" data-day="reflect" placeholder="Write freely…">${esc(d.reflect)}</textarea>
@@ -303,21 +329,27 @@ function reflectCard(d) {
 function eveningCard(d) {
   const r = d.review || {};
   const vs = d.virtues || {};
+  const badge = `<span class="badge ${eveningDone(d) ? "done" : isEvening() ? "now" : ""}" data-badge="evening">${eveningDone(d) ? "Done" : isEvening() ? "Now" : "Tonight"}</span>`;
+  if (folded("evening", !isEvening() && !dayActiveEvening(d))) {
+    return `<section class="card fold" id="evening">${cardHead("evening", "Vespera", "Evening review", badge)}
+      <p class="fold-sum"><i>Tonight: three questions, gratitude, and how calm your mind was.</i></p></section>`;
+  }
   return `<section class="card" id="evening">
-    <div class="card-h"><div><div class="eyebrow">Vespera</div><h2 class="h3">Evening review</h2></div>
-      <span class="badge ${eveningDone(d) ? "done" : isEvening() ? "now" : ""}" data-badge="evening">${eveningDone(d) ? "Done" : isEvening() ? "Now" : "Tonight"}</span></div>
+    ${cardHead("evening", "Vespera", "Evening review", badge)}
     <p class="small muted" style="margin:0">Examine the day. Hide nothing from yourself.</p>
     <label class="field"><span>What did I do well?</span><textarea class="write" rows="1" data-review="right" placeholder="…">${esc(r.right)}</textarea></label>
     <label class="field"><span>Where did I go wrong?</span><textarea class="write" rows="1" data-review="wrong" placeholder="…">${esc(r.wrong)}</textarea></label>
     <label class="field"><span>What duty did I leave undone?</span><textarea class="write" rows="1" data-review="undone" placeholder="…">${esc(r.undone)}</textarea></label>
     <label class="field"><span>I am grateful for</span><textarea class="write" rows="1" data-day="gratitude" placeholder="…">${esc(d.gratitude)}</textarea></label>
     <div class="field"><span>Virtues I practised</span>
-      <div class="chips">${Object.entries(VIRTUES).map(([k, x]) => `<button class="chip ${vs[k] ? "on" : ""}" data-act="vpract" data-v="${k}">${x.sym} ${x.name}</button>`).join("")}</div></div>
+      <div class="virtues compact">${Object.entries(VIRTUES).map(([k, x]) => `<button class="virtue ${vs[k] ? "on" : ""}" data-act="vpract" data-v="${k}"><i>${x.sym}</i><b>${x.name}</b></button>`).join("")}</div></div>
     <div class="field"><span>Tranquility of mind — ataraxia</span>
       <div class="scale">${[1, 2, 3, 4, 5].map((n) => `<button class="${d.calm === n ? "on" : ""}" data-act="calm" data-n="${n}">${roman(n)}</button>`).join("")}</div>
       <div class="scale-l"><span>Turbulent</span><span>Serene</span></div></div>
   </section>`;
 }
+
+const dayActiveEvening = (d) => !!(eveningDone(d) || d.gratitude || d.calm || (d.virtues && Object.values(d.virtues).some(Boolean)));
 
 function viewToday() {
   const d = day();
@@ -328,6 +360,7 @@ function viewToday() {
     <div class="hello"><div class="eyebrow">${esc(fmtDate(new Date()))}</div>
       <p class="serif muted" style="font-size:19px;font-style:italic;margin:10px 0 -2px">${g.hi}</p>
       <h1 class="display">${g.line}</h1></div>
+    ${glance(d)}
     ${quoteCard(quoteOfDay())}
     ${evening ? eveningCard(d) : morningCard(d)}
     ${moriStrip()}
@@ -368,9 +401,11 @@ function viewNotes() {
     ${header("Hypomnemata", "Notebook", syncDot())}
     <section class="card capture">
       <textarea id="quick" rows="1" placeholder="Capture a thought, an idea… use #tags"></textarea>
-      <button class="btn primary" data-act="quick-save" aria-label="Save" style="padding:0;width:42px">${I.send}</button>
+      <div class="cap-foot">
+        <div class="kinds">${Object.entries(KINDS).map(([k, v]) => `<button class="chip sm ${ui.kind === k ? "on" : ""}" data-act="kind" data-k="${k}">${v}</button>`).join("")}</div>
+        <button class="send" data-act="quick-save" aria-label="Save">${I.send}</button>
+      </div>
     </section>
-    <div class="scroller" style="margin-bottom:14px">${Object.entries(KINDS).map(([k, v]) => `<button class="chip ${ui.kind === k ? "on" : ""}" data-act="kind" data-k="${k}" style="font-size:12.5px;padding:5px 11px">${v}</button>`).join("")}</div>
     <div class="search">${I.search}<input class="input" id="search" type="search" placeholder="Search your notebook" value="${esc(ui.q)}"></div>
     <div class="scroller">${chip("all", `All · ${all.length}`)}${chip("pinned", "Pinned")}${chip("idea", "Ideas")}${chip("thought", "Thoughts")}${chip("note", "Notes")}${chip("quote", "Quotes")}${tags.map((t) => chip(t, t)).join("")}</div>
     <div id="notes-list">${notesList(list, all.length)}</div>
@@ -1033,6 +1068,24 @@ document.addEventListener("click", (e) => {
     case "go": go(el.dataset.r); break;
     case "back": history.length > 1 ? history.back() : go("practice"); break;
     case "capture": captureSheet(); break;
+    case "fold": {
+      const id = el.dataset.id, isFolded = !!el.closest(".fold");
+      ui.open[id] = isFolded; buzz(4); rerender();
+      if (isFolded) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+      break;
+    }
+    case "jump": {
+      const id = el.dataset.id;
+      if (id === "morning" || id === "evening") ui.open[id] = true;
+      rerender();
+      setTimeout(() => {
+        const t = document.getElementById(id);
+        if (!t) return;
+        window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 14, behavior: "smooth" });
+        if (id === "reflect" && !t.querySelector("textarea").value) t.querySelector("textarea").focus({ preventScroll: true });
+      }, 40);
+      break;
+    }
 
     // Today
     case "virtue": setDay({ virtue: d.virtue === el.dataset.v ? null : el.dataset.v }); buzz(); rerender(); break;
@@ -1180,6 +1233,8 @@ document.addEventListener("keydown", (e) => {
 
 function refreshBadges() {
   const d = day();
+  const g = $(".glance");
+  if (g) g.outerHTML = glance(d);
   const m = $('[data-badge="morning"]'), ev = $('[data-badge="evening"]');
   if (m && morningDone(d)) { m.textContent = "Done"; m.className = "badge done"; }
   if (ev && eveningDone(d)) { ev.textContent = "Done"; ev.className = "badge done"; }
@@ -1296,6 +1351,10 @@ function memento() {
   document.body.append(el);
   setTimeout(() => el.remove(), 3600);
 }
+
+["gesturestart", "gesturechange", "gestureend"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+window.addEventListener("wheel", (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 
 applyTheme();
 render();
